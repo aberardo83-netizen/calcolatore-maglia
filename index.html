@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calcolatore maglie</title>
+<meta name="description" content="Calcolatore per il lavoro a maglia: quante maglie avviare e quanti ferri lavorare, dal campione e dalle misure del capo.">
+<meta name="theme-color" content="#b0234f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fdf0f3,#1f0c14);--ink:light-dark(#2a0f19,#fbe6ec);--soft:light-dark(#7a4a5a,#d9aebc);--card:light-dark(#fff,#2e1420);--line:light-dark(#f0cfd9,#4a2333);--berry:#b0234f;--berry2:light-dark(#b0234f,#e0517c);--gold:#f2b705}
@@ -479,5 +484,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if
 calc();
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

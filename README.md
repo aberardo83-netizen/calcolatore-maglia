@@ -4,6 +4,13 @@ Un calcolatore per il lavoro a maglia: inserisci il campione (o solo il numero d
 
 **Usalo online:** https://aberardo83-netizen.github.io/calcolatore-maglia/
 
+## Installala sul telefono
+
+Funziona come un'app, con la sua icona, anche senza internet.
+
+- **Android (Chrome):** apri il link, tocca il menu ⋮ e scegli **Installa app** (o **Aggiungi a schermata Home**).
+- **iPhone (Safari):** apri il link, tocca **Condividi** e scegli **Aggiungi alla schermata Home**.
+
 ## Cosa calcola
 
 - **Pezzo semplice**: sciarpa, coperta, scaldacollo
