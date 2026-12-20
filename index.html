@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatore maglie</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf0f3,#1f0c14);--ink:light-dark(#2a0f19,#fbe6ec);--soft:light-dark(#7a4a5a,#d9aebc);--card:light-dark(#fff,#2e1420);--line:light-dark(#f0cfd9,#4a2333);--berry:#b0234f;--berry2:light-dark(#b0234f,#e0517c);--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+input,select,button{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--berry);color:#fff;padding:28px 16px 34px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:0;opacity:.13;background:
+ linear-gradient(135deg,transparent 45%,#fff 45% 55%,transparent 55%) 0 0/24px 30px,
+ linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%) 12px 0/24px 30px;pointer-events:none}
+.wrap{max-width:900px;margin:0 auto;position:relative;z-index:1}
+header h1{font-size:clamp(32px,7vw,48px)}
+header p{margin:8px 0 0;max-width:56ch;opacity:.92}
+main{max-width:900px;margin:0 auto;padding:0 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.gauge{margin-top:-18px;position:relative;z-index:2;box-shadow:0 8px 24px rgb(80 10 30 / .12)}
+.card h2{font-size:24px;color:var(--berry2)}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px}
+label small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+input[type=number],select{width:100%;margin-top:4px;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--berry)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:22px;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--berry2);background:transparent;color:var(--berry2);font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+.panel[hidden]{display:none}
+.res{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.big{background:var(--bg);border-radius:14px;padding:12px 14px;border-left:5px solid var(--gold)}
+.big b{display:block;font-family:"Baloo 2",sans-serif;font-size:34px;line-height:1.1;color:var(--berry2)}
+.big span{font-size:14px;color:var(--soft)}
+.steps{margin:14px 0 0;padding-left:20px}
+.steps li{margin:6px 0}
+.warn{background:light-dark(#fff4cc,#3a2e06);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.conv{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.conv h3{font-size:19px;margin-bottom:8px}
+.convout{margin:10px 0 0;font-weight:700;color:var(--berry2)}
+.eq{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--berry2)}
+.copy{margin-top:14px;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+footer{color:var(--soft);font-size:14px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Quante maglie servono?</h1>
+<p>Inserisci il campione e le misure del capo: il calcolatore ti dice quante maglie avviare, quanti ferri lavorare e ogni quanto aumentare o diminuire.</p>
+</div></header>
+<main>
+<section class="card gauge">
+<h2>1. Il campione</h2>
+<p class="hint">Lavora un quadrato di prova con il filato e i ferri che userai, poi conta maglie e ferri in 10 cm.</p>
+<div class="grid">
+<label>Numero del ferro (mm)<input type="number" id="fn" value="4" min="1" max="25" step="0.25" inputmode="decimal"></label>
+<label>Ferro per i bordi (mm)<small>si aggiorna da solo: mezzo numero in meno</small><input type="number" id="fb" value="3.5" min="1" max="25" step="0.25" inputmode="decimal"></label>
+<label>Maglie in 10 cm<input type="number" id="gs" value="22" min="1" step="0.5" inputmode="decimal"></label>
+<label>Ferri in 10 cm<input type="number" id="gr" value="30" min="1" step="0.5" inputmode="decimal"></label>
+</div>
+<label class="chk"><input type="checkbox" id="auto" checked> Calcola il campione dal numero del ferro</label>
+<p class="hint" id="estmsg">Attivo: maglie e ferri in 10 cm cambiano da soli quando cambi il numero del ferro (stima per la maglia rasata con un filato adatto a quel ferro). Se scrivi a mano il tuo campione, questa opzione si spegne e vengono usati i tuoi numeri, che sono sempre i più precisi.</p>
+<div class="conv">
+<h3>Convertitore veloce</h3>
+<div class="grid">
+<label>Lunghezza (cm)<input type="number" id="cl" value="10" min="0" inputmode="decimal"></label>
+<label>Larghezza (cm)<input type="number" id="cw" value="10" min="0" inputmode="decimal"></label>
+</div>
+<p class="convout" id="cout"></p>
+</div>
+</section>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<section class="card panel" id="p-pezzo">
+<h2>Pezzo semplice</h2>
+<p class="hint">Sciarpa, coperta, scaldacollo, pannello: un rettangolo di larghezza e altezza date.</p>
+<div class="grid">
+<label>Larghezza (cm)<input type="number" id="pw" value="25" min="0" inputmode="decimal"></label>
+<label>Altezza (cm)<input type="number" id="ph" value="160" min="0" inputmode="decimal"></label>
+<label>Multiplo del punto<small>es. 4 per coste 2×2</small><input type="number" id="pm" value="1" min="1" inputmode="numeric"></label>
+<label>Maglie in più<small>es. +2 per coste 2×2</small><input type="number" id="pe" value="0" min="0" inputmode="numeric"></label>
+</div>
+<label class="chk"><input type="checkbox" id="pv" checked> Aggiungi 2 maglie di vivagno</label>
+<div id="r-pezzo"></div>
+</section>
+
+<section class="card panel" id="p-maglione" hidden>
+<h2>Maglione (davanti e dietro)</h2>
+<p class="hint">Misure prese sul corpo. L'agio è quanto deve essere più largo del corpo: 5–10 cm per un capo normale, 15+ per uno oversize.</p>
+<div class="grid">
+<label>Circonferenza torace (cm)<input type="number" id="mt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio (cm)<input type="number" id="ma" value="8" inputmode="decimal"></label>
+<label>Lunghezza totale (cm)<input type="number" id="ml" value="62" min="0" inputmode="decimal"></label>
+<label>Altezza bordo a coste (cm)<input type="number" id="mb" value="5" min="0" inputmode="decimal"></label>
+<label>Altezza giromanica (cm)<small>dall'ascella alla spalla</small><input type="number" id="ms" value="21" min="0" inputmode="decimal"></label>
+<label>Larghezza scollo (cm)<input type="number" id="mn" value="18" min="0" inputmode="decimal"></label>
+</div>
+<label class="chk"><input type="checkbox" id="mv" checked> Aggiungi 2 maglie di vivagno per pezzo</label>
+<div id="r-maglione"></div>
+</section>
+
+<section class="card panel" id="p-topdown" hidden>
+<h2>Maglione top-down (raglan)</h2>
+<p class="hint">Si parte dal collo e si lavora in tondo verso il basso: si aumenta lungo 4 linee raglan, poi si separano le maniche e si continua il corpo.</p>
+<div class="grid">
+<label>Circonferenza scollo (cm)<small>apertura del collo</small><input type="number" id="tn" value="50" min="0" inputmode="decimal"></label>
+<label>Circonferenza torace (cm)<input type="number" id="tt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio corpo (cm)<input type="number" id="ta" value="8" inputmode="decimal"></label>
+<label>Circonferenza braccio (cm)<small>in alto, con agio</small><input type="number" id="tb" value="34" min="0" inputmode="decimal"></label>
+<label>Profondità raglan (cm)<small>dal collo all'ascella</small><input type="number" id="td" value="22" min="0" inputmode="decimal"></label>
+<label>Maglie sotto l'ascella (cm)<small>da avviare a ogni ascella</small><input type="number" id="tu" value="5" min="0" inputmode="decimal"></label>
+<label>Corpo: ascella → fondo (cm)<input type="number" id="tl" value="38" min="0" inputmode="decimal"></label>
+<label>Manica: ascella → polso (cm)<input type="number" id="ts" value="44" min="0" inputmode="decimal"></label>
+<label>Circonferenza polso (cm)<input type="number" id="tw" value="20" min="0" inputmode="decimal"></label>
+<label>Altezza bordi a coste (cm)<input type="number" id="tr" value="4" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-topdown"></div>
+</section>
+
+<section class="card panel" id="p-sprone" hidden>
+<h2>Maglione top-down a sprone tondo</h2>
+<p class="hint">Si parte dal collo in tondo e si aumenta in 4 giri distribuiti lungo lo sprone (ideale per i jacquard), poi si separano maniche e corpo.</p>
+<div class="grid">
+<label>Circonferenza scollo (cm)<input type="number" id="yn" value="50" min="0" inputmode="decimal"></label>
+<label>Circonferenza torace (cm)<input type="number" id="yt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio corpo (cm)<input type="number" id="ya" value="8" inputmode="decimal"></label>
+<label>Circonferenza braccio (cm)<small>in alto, con agio</small><input type="number" id="yb" value="34" min="0" inputmode="decimal"></label>
+<label>Profondità sprone (cm)<small>dal collo all'ascella</small><input type="number" id="yd" value="22" min="0" inputmode="decimal"></label>
+<label>Maglie sotto l'ascella (cm)<input type="number" id="yu" value="5" min="0" inputmode="decimal"></label>
+<label>Corpo: ascella → fondo (cm)<input type="number" id="yl" value="38" min="0" inputmode="decimal"></label>
+<label>Manica: ascella → polso (cm)<input type="number" id="ys" value="44" min="0" inputmode="decimal"></label>
+<label>Circonferenza polso (cm)<input type="number" id="yw" value="20" min="0" inputmode="decimal"></label>
+<label>Altezza bordi a coste (cm)<input type="number" id="yr" value="4" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-sprone"></div>
+</section>
+
+<section class="card panel" id="p-giro" hidden>
+<h2>Maglione top-down con spalla a giro</h2>
+<p class="hint">Si parte dalle spalle: prima il dietro avanti e indietro, poi le spalle del davanti riprese dal bordo di avvio. Si unisce in tondo sotto le ascelle e le maniche si riprendono dal giromanica con i ferri accorciati.</p>
+<div class="grid">
+<label>Larghezza spalle (cm)<small>da spalla a spalla, sul dietro</small><input type="number" id="gsW" value="38" min="0" inputmode="decimal"></label>
+<label>Larghezza scollo (cm)<input type="number" id="gn" value="18" min="0" inputmode="decimal"></label>
+<label>Profondità scollo davanti (cm)<input type="number" id="gnd" value="7" min="0" inputmode="decimal"></label>
+<label>Altezza giromanica (cm)<small>dalla spalla all'ascella</small><input type="number" id="gd" value="20" min="0" inputmode="decimal"></label>
+<label>Circonferenza torace (cm)<input type="number" id="gt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio corpo (cm)<input type="number" id="ga" value="8" inputmode="decimal"></label>
+<label>Circonferenza braccio (cm)<small>in alto, con agio</small><input type="number" id="gb" value="34" min="0" inputmode="decimal"></label>
+<label>Corpo: ascella → fondo (cm)<input type="number" id="gl" value="38" min="0" inputmode="decimal"></label>
+<label>Manica: ascella → polso (cm)<input type="number" id="gm" value="44" min="0" inputmode="decimal"></label>
+<label>Circonferenza polso (cm)<input type="number" id="gw" value="20" min="0" inputmode="decimal"></label>
+<label>Altezza bordi a coste (cm)<input type="number" id="gr2" value="4" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-giro"></div>
+</section>
+
+<section class="card panel" id="p-manica" hidden>
+<h2>Manica</h2>
+<p class="hint">Si parte dal polso e si aumenta fino alla larghezza del braccio sotto l'ascella.</p>
+<div class="grid">
+<label>Circonferenza polso (cm)<small>con un po' di agio</small><input type="number" id="sp" value="20" min="0" inputmode="decimal"></label>
+<label>Circonferenza braccio (cm)<small>in alto, con agio</small><input type="number" id="sb" value="34" min="0" inputmode="decimal"></label>
+<label>Lunghezza manica (cm)<small>polso → ascella</small><input type="number" id="sl" value="46" min="0" inputmode="decimal"></label>
+<label>Altezza bordo a coste (cm)<input type="number" id="sr" value="5" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-manica"></div>
+</section>
+
+<section class="card panel" id="p-cappello" hidden>
+<h2>Cappello (lavorato in tondo)</h2>
+<p class="hint">Un cappello deve stringere un po': di solito si fa circa il 10% più piccolo della testa.</p>
+<div class="grid">
+<label>Circonferenza testa (cm)<input type="number" id="hc" value="56" min="0" inputmode="decimal"></label>
+<label>Riduzione per aderenza (%)<input type="number" id="hp" value="10" min="0" max="30" inputmode="decimal"></label>
+<label>Altezza cappello (cm)<input type="number" id="hh" value="21" min="0" inputmode="decimal"></label>
+<label>Altezza bordo a coste (cm)<input type="number" id="hb" value="5" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-cappello"></div>
+</section>
+
+<section class="card panel" id="p-calze" hidden>
+<h2>Calze (dal polsino alla punta)</h2>
+<p class="hint">In tondo, con tallone a paletta e tassello. Le calze devono stringere: di solito si fanno circa il 10% più piccole del piede.</p>
+<div class="grid">
+<label>Circonferenza piede (cm)<small>nel punto più largo</small><input type="number" id="cf" value="22" min="0" inputmode="decimal"></label>
+<label>Riduzione per aderenza (%)<input type="number" id="cp" value="10" min="0" max="30" inputmode="decimal"></label>
+<label>Altezza gamba (cm)<small>dal bordo all'inizio del tallone</small><input type="number" id="cg" value="15" min="0" inputmode="decimal"></label>
+<label>Lunghezza piede (cm)<small>dal tallone alla punta dell'alluce</small><input type="number" id="cpl" value="24" min="0" inputmode="decimal"></label>
+<label>Altezza bordo a coste (cm)<input type="number" id="cbd" value="3" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-calze"></div>
+</section>
+
+<section class="card panel" id="p-guanti" hidden>
+<h2>Guanti e muffole</h2>
+<p class="hint">In tondo dal polsino verso le dita, con tassello per il pollice.</p>
+<div class="grid">
+<label>Tipo<select id="qk"><option value="guanti">Guanti con le dita</option><option value="muffole">Muffole (solo pollice)</option></select></label>
+<label>Circonferenza mano (cm)<small>sopra il pollice, senza pollice</small><input type="number" id="qh" value="19" min="0" inputmode="decimal"></label>
+<label>Altezza polsino (cm)<input type="number" id="qc" value="6" min="0" inputmode="decimal"></label>
+<label>Mano: polso → base delle dita (cm)<input type="number" id="qm" value="10" min="0" inputmode="decimal"></label>
+<label>Lunghezza pollice (cm)<input type="number" id="qpo" value="6" min="0" inputmode="decimal"></label>
+<label>Lunghezza medio (cm)<input type="number" id="qme" value="8" min="0" inputmode="decimal"></label>
+<label>Lunghezza indice (cm)<small>solo guanti</small><input type="number" id="qin" value="7" min="0" inputmode="decimal"></label>
+<label>Lunghezza anulare (cm)<small>solo guanti</small><input type="number" id="qan" value="7.5" min="0" inputmode="decimal"></label>
+<label>Lunghezza mignolo (cm)<small>solo guanti</small><input type="number" id="qmi" value="6" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-guanti"></div>
+</section>
+
+<section class="card panel" id="p-gilet" hidden>
+<h2>Gilet (davanti e dietro)</h2>
+<p class="hint">Lavorato in piano dal basso, senza maniche, con scollo a V o tondo. Il giromanica di un gilet è di solito un po' più profondo di quello di un maglione.</p>
+<div class="grid">
+<label>Circonferenza torace (cm)<input type="number" id="vt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio (cm)<input type="number" id="va" value="6" inputmode="decimal"></label>
+<label>Lunghezza totale (cm)<input type="number" id="vl" value="60" min="0" inputmode="decimal"></label>
+<label>Altezza bordo a coste (cm)<input type="number" id="vb" value="5" min="0" inputmode="decimal"></label>
+<label>Altezza giromanica (cm)<small>dall'ascella alla spalla</small><input type="number" id="vd" value="23" min="0" inputmode="decimal"></label>
+<label>Larghezza spalle (cm)<input type="number" id="vs" value="36" min="0" inputmode="decimal"></label>
+<label>Tipo di scollo<select id="vk"><option value="v">A V</option><option value="tondo">Tondo</option></select></label>
+<label>Larghezza scollo (cm)<input type="number" id="vn" value="18" min="0" inputmode="decimal"></label>
+<label>Profondità scollo davanti (cm)<small>V: circa 20 · tondo: circa 8</small><input type="number" id="vp" value="20" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-gilet"></div>
+</section>
+
+<footer>Consiglio: misura il campione dopo averlo lavato e asciugato, come farai con il capo finito. I risultati sono arrotondati per eccesso o difetto alla maglia più vicina.</footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const n=i=>parseFloat(String($(i).value).replace(',','.'))||0;
+const tabs=[['pezzo','Pezzo semplice'],['maglione','Maglione'],['topdown','Top-down raglan'],['sprone','Top-down sprone'],['giro','Top-down spalla a giro'],['manica','Manica'],['cappello','Cappello'],['calze','Calze'],['guanti','Guanti'],['gilet','Gilet']];
+const tb=$('tabs');
+tb.innerHTML=tabs.map(([k,t],i)=>`<button role="tab" data-k="${k}" aria-selected="${i==0}">${t}</button>`).join('');
+const show=k=>{tabs.forEach(([x])=>$('p-'+x).hidden=x!==k);tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('mg-tab',k)}catch(e){}};
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+try{const s=localStorage.getItem('mg-tab');if(s&&tabs.some(t=>t[0]===s))show(s)}catch(e){}
+
+const mult=(x,m,e)=>{m=Math.max(1,Math.round(m));return Math.max(m+e,m*Math.round((x-e)/m)+e)};
+const even=x=>Math.max(2,2*Math.round(x/2));
+const box=(v,l)=>`<div class="big"><b>${v}</b><span>${l}</span></div>`;
+const cm=x=>x.toFixed(1).replace('.',',')+' cm';
+const copyBtn=id=>`<button class="copy" data-c="${id}">Copia istruzioni</button>`;
+
+function calc(){
+ const gs=n('gs'),gr=n('gr');
+ if(gs<=0||gr<=0){document.querySelectorAll('[id^=r-]').forEach(r=>r.innerHTML='<p class="warn">Inserisci maglie e ferri del campione.</p>');return}
+ const s=gs/10,r=gr/10;
+
+ // Convertitore e equivalenze accanto a ogni misura
+ {const L=n('cl'),W=n('cw');$('cout').textContent=`${cm(L)} di lunghezza = ${Math.round(L*r)} ferri o giri · ${cm(W)} di larghezza = ${Math.round(W*s)} maglie`;
+ const len='ph ml mb ms sl sr hh hb td tl ts tr yd yl ys yr gnd gd gl gm gr2 cg cpl cbd qc qm qpo qme qin qan qmi vl vb vd vp'.split(' ');
+ document.querySelectorAll('.panel input[type=number]').forEach(i=>{if(!/\(cm\)/.test(i.parentElement.textContent))return;
+  let e=i.nextElementSibling;if(!e||!e.classList.contains('eq')){e=document.createElement('span');e.className='eq';i.after(e)}
+  const v=parseFloat(String(i.value).replace(',','.'))||0;
+  e.textContent=len.includes(i.id)?`= ${Math.round(v*r)} ferri / giri`:`= ${Math.round(v*s)} maglie`})}
+
+ // Pezzo semplice
+ {const v=$('pv').checked?2:0,base=mult(n('pw')*s,n('pm'),Math.round(n('pe'))),tot=base+v,rows=Math.round(n('ph')*r);
+ $('r-pezzo').innerHTML=`<div class="res">${box(tot,'maglie da avviare')}${box(rows,'ferri da lavorare')}${box(cm(base/s),'larghezza reale')}</div>
+ <ol class="steps" id="t-pezzo"><li>Avvia ${tot} maglie${v?' (2 sono di vivagno)':''}.</li><li>Lavora ${rows} ferri (circa ${cm(rows/r)}).</li><li>Chiudi tutte le maglie.</li></ol>${copyBtn('t-pezzo')}`}
+
+ // Maglione
+ {const v=$('mv').checked?2:0,w=(n('mt')+n('ma'))/2,st=even(w*s),tot=st+v,
+  rb=Math.round(n('mb')*r),rTot=Math.round(n('ml')*r),rArm=Math.round((n('ml')-n('ms'))*r),
+  neck=Math.min(st,even(n('mn')*s)),sh=Math.max(0,(st-neck)/2),round=st*2;
+ let warn='';if(n('ms')>=n('ml'))warn='<p class="warn">L\'altezza del giromanica deve essere minore della lunghezza totale.</p>';
+ $('r-maglione').innerHTML=`<div class="res">${box(tot,'maglie per pezzo (davanti e dietro)')}${box(rArm,'ferri fino all\'ascella')}${box(rTot,'ferri in totale')}${box(round,'maglie se lavori in tondo')}</div>${warn}
+ <ol class="steps" id="t-maglione"><li>Avvia ${tot} maglie${v?' (2 di vivagno)':''} e lavora il bordo a coste per ${rb} ferri.</li>
+ <li>Continua nel punto scelto fino a ${rArm} ferri dall'inizio (${cm(n('ml')-n('ms'))}): sei all'altezza dell'ascella.</li>
+ <li>Lavora il giromanica fino a ${rTot} ferri in totale.</li>
+ <li>Scollo: lascia al centro ${neck} maglie (${cm(neck/s)}); restano ${sh} maglie per ogni spalla.</li>
+ <li>Lavora il secondo pezzo uguale (sul davanti puoi iniziare lo scollo 6–8 cm prima, cioè circa ${Math.round(7*r)} ferri prima).</li></ol>
+ <p class="hint">Larghezza reale di ogni pezzo: ${cm(st/s)}. In tondo: avvia ${round} maglie.</p>${copyBtn('t-maglione')}`}
+
+ // Top-down raglan
+ {const N=Math.max(8,2*Math.round(n('tn')*s/2)),sl=Math.max(2,2*Math.round(N/12)),fr=(N-2*sl)/2,
+  u=n('tu')>0?even(n('tu')*s):0,half=even((n('tt')+n('ta'))/2*s),arm=even(n('tb')*s),
+  incB=Math.max(0,Math.round((half-u-fr)/2)),incS=Math.max(0,Math.round((arm-u-sl)/2)),
+  rows=Math.round(n('td')*r),rr=Math.round(n('tr')*r),need=Math.max(incB,incS),common=Math.min(incB,incS),extra=need-common,
+  frEnd=fr+2*incB,slEnd=sl+2*incS,body=2*frEnd+2*u,slTot=slEnd+u,wr=even(n('tw')*s),
+  bodyRows=Math.max(0,Math.round((n('tl')-n('tr'))*r)),slRows=Math.max(0,Math.round((n('ts')-n('tr'))*r)),dec=Math.max(0,Math.round((slTot-wr)/2));
+ let plan,warn='';
+ const who=incB>incS?'solo sul davanti e sul dietro (+4 maglie a giro)':'solo sulle maniche (+4 maglie a giro)';
+ if(need===0)plan='<li>Non servono aumenti raglan: controlla le misure.</li>';
+ else if(2*need<=rows){plan=`<li>Aumenta 1 maglia ai due lati di ogni linea raglan (+8 maglie) un giro sì e uno no, per ${common} volte.</li>`+(extra?`<li>Poi continua ad aumentare un giro sì e uno no ${who}, per altre ${extra} volte.</li>`:'')+(rows-2*need>0?`<li>Lavora ${rows-2*need} giri senza aumenti, fino a ${rows} giri dal bordo del collo (${cm(n('td'))}).</li>`:'')}
+ else if(need<=rows){const x=2*need-rows;plan=`<li>Servono aumenti fitti: per i primi ${x} aumenti aumenta a ogni giro, poi un giro sì e uno no.</li><li>In tutto: ${common} aumenti su tutte e 4 le linee raglan`+(extra?` e altri ${extra} ${who}`:'')+`, in ${rows} giri.</li>`}
+ else{plan=`<li>Aumenta a ogni giro per ${need} giri.</li>`;warn='<p class="warn">La profondità raglan è troppo corta per tutti gli aumenti: aumentala, oppure aggiungi più maglie sotto l\'ascella.</p>'}
+ let decTxt='<li>Lavora la manica dritta.</li>';
+ if(dec>0){const ev=Math.floor(Math.max(0,slRows-Math.round(3*r))/dec);decTxt=ev>=1?`<li>Diminuisci 2 maglie (1 per lato della linea sotto il braccio) ogni ${ev} giri, per ${dec} volte, fino a ${slTot-2*dec} maglie.</li>`:'<li class="warn">La manica è troppo corta per tutte le diminuzioni: riduci di più il polso o allunga la manica.</li>'}
+ $('r-topdown').innerHTML=`<div class="res">${box(N,'maglie da avviare al collo')}${box(rows,'giri di raglan')}${box(body,'maglie del corpo dopo la separazione')}${box(slTot,'maglie di ogni manica')}</div>${warn}
+ <ol class="steps" id="t-topdown"><li>Avvia ${N} maglie in tondo e lavora il bordo a coste del collo per ${rr} giri.</li>
+ <li>Metti 4 segnapunti per dividere: ${sl} maglie manica, ${fr} maglie davanti, ${sl} maglie manica, ${fr} maglie dietro.</li>
+ ${plan}
+ <li>Ora hai ${frEnd} maglie sul davanti e sul dietro e ${slEnd} su ogni manica.</li>
+ <li>Separazione: metti in attesa le maglie delle maniche e avvia ${u} maglie sotto ogni ascella. Il corpo ha ${body} maglie (${cm(body/s)}).</li>
+ <li>Corpo: lavora ${bodyRows} giri, poi il bordo a coste per ${rr} giri e chiudi.</li>
+ <li>Maniche: riprendi le ${slEnd} maglie più le ${u} sotto l'ascella (${slTot} maglie).</li>
+ ${decTxt}
+ <li>Lavora fino a ${slRows} giri dall'ascella, poi il bordo a coste per ${rr} giri e chiudi.</li></ol>
+ <p class="hint">Facoltativo: per alzare il dietro del collo puoi lavorare qualche ferro accorciato all'inizio, dopo il bordo.</p>${copyBtn('t-topdown')}`}
+
+ // Diminuzioni manica in tondo (condivise)
+ const slDec=(tot,wr,rowsAvail)=>{const d=Math.max(0,Math.round((tot-wr)/2));if(!d)return'<li>Lavora la manica dritta.</li>';const ev=Math.floor(Math.max(0,rowsAvail-Math.round(3*r))/d);return ev>=1?`<li>Diminuisci 2 maglie (1 per lato sotto il braccio) ogni ${ev} giri, per ${d} volte, fino a ${tot-2*d} maglie.</li>`:'<li class="warn">La manica è troppo corta per tutte le diminuzioni: allungala o allarga il polso.</li>'};
+ const spread=(S,a)=>{const q=Math.floor(S/a),rem=S-q*a;return`*lavora ${q} maglie, aumenta 1* per ${a} volte${rem?`, poi lavora le ${rem} maglie restanti`:''}`};
+
+ // Sprone tondo
+ {const rr=Math.round(n('yr')*r),N=Math.max(8,even(n('yn')*s)),u=n('yu')>0?even(n('yu')*s):0,
+  half=even((n('yt')+n('ya'))/2*s),arm=even(n('yb')*s),slY=arm-u,bY=half-u,Y=2*slY+2*bY,T=Y-N,
+  Ry=Math.round(n('yd')*r),gap=Math.max(1,Math.floor((Ry-rr)/5)),body=2*half,bodyRows=Math.max(0,Math.round((n('yl')-n('yr'))*r)),slRows=Math.max(0,Math.round((n('ys')-n('yr'))*r));
+ let steps='',S=N,warn='';
+ if(T<=0)warn='<p class="warn">Lo scollo è già più largo di corpo e maniche: controlla le misure.</p>';
+ else{for(let j=1;j<=4;j++){const a=Math.round(T*j/4)-Math.round(T*(j-1)/4);if(a>S)warn='<p class="warn">Gli aumenti sono troppi per lo scollo scelto: allarga lo scollo o aggiungi maglie sotto l\'ascella.</p>';
+  steps+=`<li>Giro ${rr+j*gap} dall'inizio – aumento ${j}: ${a>0?spread(S,a):'nessun aumento'} (da ${S} a ${S+a} maglie).</li>`;S+=a}}
+ if(Ry-rr<5)warn='<p class="warn">Lo sprone è troppo basso: aumenta la profondità.</p>';
+ $('r-sprone').innerHTML=`<div class="res">${box(N,'maglie da avviare al collo')}${box(Y,'maglie a fine sprone')}${box(Ry,'giri di sprone')}${box(body,'maglie del corpo')}</div>${warn}
+ <ol class="steps" id="t-sprone"><li>Avvia ${N} maglie in tondo e lavora il bordo a coste per ${rr} giri.</li>
+ <li>Lavora lo sprone (liscio o a disegno) facendo 4 giri di aumenti, uno ogni ${gap} giri circa:</li>${steps}
+ <li>Continua senza aumenti fino a ${Ry} giri dall'inizio (${cm(n('yd'))}).</li>
+ <li>Separazione: lavora ${bY} maglie (dietro), metti in attesa ${slY} maglie (manica), avvia ${u} maglie, lavora ${bY} maglie (davanti), metti in attesa ${slY} maglie, avvia ${u} maglie. Il corpo ha ${body} maglie (${cm(body/s)}).</li>
+ <li>Corpo: lavora ${bodyRows} giri, poi il bordo a coste per ${rr} giri e chiudi.</li>
+ <li>Maniche: riprendi le ${slY} maglie più le ${u} sotto l'ascella (${arm} maglie).</li>${slDec(arm,even(n('yw')*s),slRows)}
+ <li>Lavora fino a ${slRows} giri dall'ascella, poi il bordo a coste per ${rr} giri e chiudi.</li></ol>
+ <p class="hint">Consiglio: dopo il bordo del collo, qualche ferro accorciato sul dietro alza la nuca e rende il maglione più comodo. Se fai un jacquard, puoi spostare leggermente i giri di aumento per non tagliare un motivo.</p>${copyBtn('t-sprone')}`}
+
+ // Spalla a giro
+ {const rr=Math.round(n('gr2')*r),B=even(n('gsW')*s),nk=Math.min(B-2,even(n('gn')*s)),sh=(B-nk)/2,
+  half=even((n('gt')+n('ga'))/2*s),E=Math.max(0,(half-B)/2),uSt=n('gt')?Math.min(E,Math.round(1.5*s)):0,inc=E-uSt,
+  Ra=Math.round(n('gd')*r),Rn=Math.round(n('gnd')*r),arm=even(n('gb')*s),P=arm,
+  under=2*uSt,cap=P-under,start=Math.max(2,2*Math.round(cap/3/2)),sr=Math.max(0,cap-start),
+  bodyRows=Math.max(0,Math.round((n('gl')-n('gr2'))*r)),slRows=Math.max(0,Math.round((n('gm')-n('gr2'))*r));
+ let warn='';
+ if(half<B)warn='<p class="warn">Le spalle sono più larghe del torace con agio: controlla le misure.</p>';
+ else if(2*inc>Ra)warn='<p class="warn">Il giromanica è troppo corto per tutti gli aumenti: allungalo o restringi le spalle.</p>';
+ if(Rn>=Ra)warn+='<p class="warn">Lo scollo davanti deve essere meno profondo del giromanica.</p>';
+ const armTxt=inc>0?`aumenta 1 maglia per lato ogni 2 ferri per ${inc} volte negli ultimi ${2*inc} ferri,`:'';
+ $('r-giro').innerHTML=`<div class="res">${box(B,'maglie da avviare per il dietro')}${box(sh,'maglie per ogni spalla')}${box(Ra,'ferri di giromanica')}${box(2*half,'maglie del corpo in tondo')}</div>${warn}
+ <ol class="steps" id="t-giro"><li>Dietro: avvia ${B} maglie con un avvio provvisorio. Le prime ${sh} e le ultime ${sh} sono le spalle, le ${nk} centrali lo scollo.</li>
+ <li>Lavora avanti e indietro per ${Ra} ferri (${cm(n('gd'))}): ${armTxt} poi avvia ${uSt} maglie a ogni lato. Ora hai ${half} maglie. Metti in attesa.</li>
+ <li>Davanti sinistro e destro: riprendi le ${sh} maglie di ogni spalla dall'avvio provvisorio e lavora le due spalle separatamente per ${Rn} ferri (${cm(n('gnd'))}).</li>
+ <li>Unisci le due spalle avviando ${nk} maglie al centro per lo scollo: ${B} maglie.</li>
+ <li>Continua il davanti come il dietro fino a ${Ra} ferri dalla spalla, con gli stessi aumenti del giromanica e le stesse ${uSt} maglie avviate ai lati: ${half} maglie.</li>
+ <li>Unisci davanti e dietro in tondo: ${2*half} maglie (${cm(2*half/s)}). Lavora ${bodyRows} giri, poi il bordo a coste per ${rr} giri e chiudi.</li>
+ <li>Maniche: partendo dal centro sotto l'ascella, riprendi ${P} maglie intorno al giromanica (le ${under} maglie avviate sotto l'ascella più ${cap} lungo il bordo).</li>
+ <li>Testa della manica a ferri accorciati: lavora solo le ${start} maglie centrali in cima alla spalla, gira; a ogni ferro lavora 1 maglia in più oltre la svolta precedente e gira, per ${sr} ferri, finché arrivi alle maglie sotto l'ascella.</li>
+ <li>Prosegui in tondo con ${P} maglie.</li>${slDec(P,even(n('gw')*s),slRows)}
+ <li>Lavora fino a ${slRows} giri dall'ascella, poi il bordo a coste per ${rr} giri e chiudi.</li>
+ <li>Scollo: riprendi le maglie lungo il bordo del collo e lavora ${rr} giri a coste.</li></ol>
+ <p class="hint">Per uno scollo più tondo, invece di avviare tutte le maglie dello scollo in una volta, aumenta 1 maglia sul bordo del collo nei ferri sul diritto per gli ultimi 2–3 cm e avvia solo le rimanenti al centro.</p>${copyBtn('t-giro')}`}
+
+ // Manica
+ {const a=even(n('sp')*s),b=even(n('sb')*s),rb=Math.round(n('sr')*r),
+  avail=Math.round(Math.max(0,n('sl')-n('sr')-5)*r),inc=Math.max(0,(b-a)/2),tot=Math.round(n('sl')*r);
+ let how;
+ if(inc===0)how=`<li>Nessun aumento necessario: lavora dritto con ${a} maglie.</li>`;
+ else{const every=Math.floor(avail/inc);
+  if(every<1)how=`<li class="warn">La manica è troppo corta per tutti questi aumenti: aumenta 2 maglie per lato a ogni ferro di aumento, oppure rivedi le misure.</li>`;
+  else{const evenEvery=every>=2&&every%2?every-1:every;how=`<li>Aumenta 1 maglia per lato ogni ${evenEvery} ferri, per ${inc} volte (in tutto +${inc*2} maglie).</li>`}}
+ $('r-manica').innerHTML=`<div class="res">${box(a,'maglie da avviare al polso')}${box(b,'maglie in alto')}${box(inc,'aumenti per lato')}${box(tot,'ferri in totale')}</div>
+ <ol class="steps" id="t-manica"><li>Avvia ${a} maglie e lavora il bordo a coste per ${rb} ferri.</li>${how}<li>Arrivata a ${b} maglie, lavora dritto fino a ${tot} ferri in totale (${cm(n('sl'))}).</li><li>Prepara la seconda manica uguale.</li></ol>${copyBtn('t-manica')}`}
+
+ // Cappello
+ {const c=n('hc')*(1-n('hp')/100),st=mult(c*s,8,0),rb=Math.round(n('hb')*r),
+  crown=(st-8)/8,crownRows=crown*2,rStraight=Math.max(0,Math.round(n('hh')*r)-crownRows);
+ $('r-cappello').innerHTML=`<div class="res">${box(st,'maglie da avviare')}${box(rStraight,'giri prima delle diminuzioni')}${box(crown,'giri di diminuzione')}</div>
+ ${rStraight<rb?'<p class="warn">Il cappello è troppo basso per queste maglie: aumenta l\'altezza o diminuisci più spesso.</p>':''}
+ <ol class="steps" id="t-cappello"><li>Avvia ${st} maglie in tondo (multiplo di 8) e lavora il bordo a coste per ${rb} giri.</li>
+ <li>Continua fino a ${rStraight} giri dall'inizio.</li>
+ <li>Dividi in 8 spicchi da ${st/8} maglie. Diminuisci 1 maglia alla fine di ogni spicchio (−8 maglie), un giro sì e uno no, per ${crown} volte.</li>
+ <li>Quando restano 8 maglie, taglia il filo, passalo nelle maglie e stringi.</li></ol>
+ <p class="hint">Circonferenza reale del cappello: ${cm(st/s)}.</p>${copyBtn('t-cappello')}`}
+
+ // Punta / cima: -4 maglie un giro sì e uno no fino a metà, poi a ogni giro
+ const tip=(S0,end)=>{let S=S0,k=0;while(S-4>=S0/2&&S-4>=end){S-=4;k+=2}while(S-4>=end){S-=4;k+=1}return[S,k]};
+
+ // Calze
+ {const St=mult(n('cf')*(1-n('cp')/100)*s,4,0),H=St/2,rb=Math.round(n('cbd')*r),leg=Math.max(0,Math.round((n('cg')-n('cbd'))*r)),
+  flap=H%2?H+1:H,pick=flap/2+1,left=H/2+2,gTot=H+left+2*pick,gDec=Math.max(0,Math.round((gTot-St)/2)),
+  [S,toeR]=tip(St,Math.max(8,St/4)),foot=n('cpl')-toeR/r;
+ $('r-calze').innerHTML=`<div class="res">${box(St,'maglie da avviare')}${box(leg,'giri di gamba')}${box(flap,'ferri della paletta del tallone')}${box(toeR,'giri della punta')}</div>
+ ${foot<=0?'<p class="warn">Il piede è troppo corto per la punta calcolata: controlla le misure.</p>':''}
+ <ol class="steps" id="t-calze"><li>Avvia ${St} maglie in tondo e lavora il bordo a coste per ${rb} giri.</li>
+ <li>Gamba: lavora ${leg} giri (fino a ${cm(n('cg'))} dall'avvio).</li>
+ <li>Paletta del tallone: lavora avanti e indietro solo su ${H} maglie per ${flap} ferri (sul diritto: *passa 1, 1 dritto*, per un tallone più resistente). Le altre ${St-H} maglie restano ferme per il collo del piede.</li>
+ <li>Girare il tallone: ferro 1: passa 1, ${H/2} dritti, 2 insieme accavallate, 1 dritto, gira. Ferro 2: passa 1, 5 rovesci, 2 insieme a rovescio, 1 rovescio, gira. Continua così, lavorando ogni volta fino a 1 maglia prima del buco e unendo le 2 maglie a cavallo del buco, finché hai lavorato tutte le maglie: restano circa ${left} maglie.</li>
+ <li>Tassello: riprendi ${pick} maglie lungo ogni lato della paletta e riprendi a lavorare in tondo anche le ${St-H} maglie del collo del piede (circa ${gTot} maglie).</li>
+ <li>Diminuisci 2 maglie (1 per lato del tassello) un giro sì e uno no, per circa ${gDec} volte, finché torni a ${St} maglie.</li>
+ <li>Piede: lavora dritto finché il piede misura ${cm(Math.max(0,foot))} dal retro del tallone.</li>
+ <li>Punta: dividi in sopra e sotto (${St/2} maglie ciascuno). Diminuisci 4 maglie (1 a ogni lato di sopra e di sotto) un giro sì e uno no finché arrivi a circa metà delle maglie, poi a ogni giro fino a ${S} maglie: in tutto ${toeR} giri (${cm(toeR/r)}).</li>
+ <li>Chiudi le ${S} maglie rimaste con la cucitura a maglia (punto Kitchener). Fai la seconda calza uguale.</li></ol>${copyBtn('t-calze')}`}
+
+ // Guanti e muffole
+ {const tipo=$('qk').value,St=mult(n('qh')*0.95*s,4,0),rb=Math.round(n('qc')*r),th=Math.max(4,even(St*0.3)),
+  incN=(th-2)/2,gR=1+incN*3,handR=Math.round(n('qm')*r),thTot=th+2,thR=Math.round(n('qpo')*r);
+ let res,steps,warn='';
+ if(gR>handR)warn='<p class="warn">La mano è troppo corta per il tassello del pollice: allunga la misura polso → dita.</p>';
+ const thumb=`<li>Pollice: riprendi le ${th} maglie in attesa più 2 maglie dal bordo della mano (${thTot} maglie). Lavora ${Math.max(0,thR-2)} giri, poi 1 giro *2 insieme* e 1 giro dritto; passa il filo nelle maglie rimaste e stringi.</li>`;
+ const gus=`<li>Tassello del pollice: al giro successivo metti 2 segnapunti e aumenta 2 maglie tra i segnapunti. Poi aumenta 1 maglia dopo il primo segnapunto e 1 prima del secondo ogni 3 giri, per ${incN} volte, finché tra i segnapunti ci sono ${th} maglie (circa ${gR} giri).</li>
+ <li>Metti in attesa le ${th} maglie del pollice e richiudi in tondo le ${St} maglie della mano.</li>`;
+ if(tipo==='muffole'){const tot=Math.round((n('qm')+n('qme'))*r),[S,topR]=tip(St,8),body=Math.max(gR,tot-topR);
+  res=`${box(St,'maglie da avviare')}${box(th,'maglie del pollice')}${box(body,'giri dal polso alla cima')}${box(topR,'giri della cima')}`;
+  steps=`<li>Avvia ${St} maglie in tondo e lavora il polsino a coste per ${rb} giri.</li>${gus}
+  <li>Continua in tondo fino a ${body} giri dalla fine del polsino.</li>
+  <li>Cima: dividi in dorso e palmo (${St/2} maglie ciascuno). Diminuisci 4 maglie (1 a ogni lato di dorso e palmo) un giro sì e uno no finché arrivi a circa metà delle maglie, poi a ogni giro fino a ${S} maglie (${topR} giri).</li>
+  <li>Chiudi le ${S} maglie con la cucitura a maglia (punto Kitchener).</li>${thumb}`}
+ else{const li=even(St*0.22),ix=even(St*0.28),md=even(St*0.25),rg=St-li-ix-md,fr=x=>Math.max(1,Math.round(n(x)*r));
+  if(rg<4)warn+='<p class="warn">Le maglie sono troppo poche per dividere le dita: usa un ferro più fine o controlla la circonferenza.</p>';
+  res=`${box(St,'maglie da avviare')}${box(th,'maglie del pollice')}${box(handR,'giri dal polso alle dita')}${box(fr('qme'),'giri del dito medio')}`;
+  const close='poi 1 giro *2 insieme*; passa il filo nelle maglie rimaste e stringi';
+  steps=`<li>Avvia ${St} maglie in tondo e lavora il polsino a coste per ${rb} giri.</li>${gus}
+  <li>Continua in tondo fino a ${handR} giri dalla fine del polsino (base delle dita).</li>
+  <li>Dividi le maglie: mignolo ${li}, anulare ${rg}, medio ${md}, indice ${ix} (metà sul dorso e metà sul palmo per ogni dito). Metti in attesa tutte tranne il mignolo.</li>
+  <li>Mignolo: ${li} maglie + 2 avviate verso l'anulare (${li+2}). Lavora ${fr('qmi')} giri, ${close}.</li>
+  <li>Anulare: ${rg} maglie + 2 riprese alla base del mignolo + 2 avviate verso il medio (${rg+4}). Lavora ${fr('qan')} giri, ${close}.</li>
+  <li>Medio: ${md} maglie + 2 riprese alla base dell'anulare + 2 avviate verso l'indice (${md+4}). Lavora ${fr('qme')} giri, ${close}.</li>
+  <li>Indice: ${ix} maglie + 2 riprese alla base del medio (${ix+2}). Lavora ${fr('qin')} giri, ${close}.</li>${thumb}`}
+ $('r-guanti').innerHTML=`<div class="res">${res}</div>${warn}<ol class="steps" id="t-guanti">${steps}<li>Fai il secondo guanto uguale, con il pollice dalla parte opposta.</li></ol>${copyBtn('t-guanti')}`}
+
+ // Gilet
+ {const panel=even((n('vt')+n('va'))/2*s),tot=panel+2,shW=Math.min(panel,even(n('vs')*s)),rb=Math.round(n('vb')*r),
+  Rtot=Math.round(n('vl')*r),Rarm=Math.round((n('vl')-n('vd'))*r),per=Math.max(0,(panel-shW)/2),co=Math.round(per/3),dec=per-co,
+  neck=Math.min(shW-4,even(n('vn')*s)),sh=(shW-neck)/2,Rn=Math.round(n('vp')*r),nStart=Rtot-Rn,back=Rtot-Math.round(2*r),
+  armPick=Math.round(2*(Rtot-Rarm)*0.75+2*co),vk=$('vk').value;
+ let warn='',front,neckPick;
+ if(n('vd')>=n('vl'))warn+='<p class="warn">Il giromanica deve essere più corto della lunghezza totale.</p>';
+ if(2+2*dec>Rtot-Rarm)warn+='<p class="warn">Il giromanica è troppo corto per le diminuzioni: allargalo o allarga le spalle.</p>';
+ if(nStart<=rb)warn+='<p class="warn">Lo scollo è più profondo del gilet: controlla le misure.</p>';
+ if(vk==='v'){const per2=neck/2,ev=Math.max(1,Math.floor(Rn/Math.max(1,per2)));
+  front=`<li>Scollo a V: al ferro ${nStart} dall'inizio dividi il lavoro a metà e lavora i due lati separatamente.</li>
+  <li>Su ogni lato diminuisci 1 maglia sul bordo dello scollo ogni ${ev} ferri, per ${per2} volte, continuando intanto le diminuzioni del giromanica se non sono finite.</li>
+  <li>Arrivata a ${Rtot} ferri ti restano ${sh} maglie per spalla: chiudile.</li>`;
+  neckPick=Math.round(2*Rn*0.75)+neck+1}
+ else{const d=Math.round(neck/4),c=neck-2*d;
+  front=`<li>Scollo tondo: al ferro ${nStart} dall'inizio chiudi le ${c} maglie centrali e lavora i due lati separatamente.</li>
+  <li>Su ogni lato diminuisci 1 maglia sul bordo dello scollo ogni 2 ferri, per ${d} volte.</li>
+  <li>Arrivata a ${Rtot} ferri ti restano ${sh} maglie per spalla: chiudile.</li>`;
+  neckPick=Math.round(2*Rn*0.75)+c+neck}
+ $('r-gilet').innerHTML=`<div class="res">${box(tot,'maglie per pezzo (davanti e dietro)')}${box(Rarm,'ferri fino al giromanica')}${box(Rtot,'ferri in totale')}${box(sh,'maglie per spalla')}</div>${warn}
+ <ol class="steps" id="t-gilet"><li>Dietro: avvia ${tot} maglie (2 di vivagno) e lavora il bordo a coste per ${rb} ferri.</li>
+ <li>Continua fino a ${Rarm} ferri dall'inizio (${cm(n('vl')-n('vd'))}).</li>
+ <li>Giromanica: chiudi ${co} maglie all'inizio dei 2 ferri successivi, poi diminuisci 1 maglia per lato ogni 2 ferri per ${dec} volte: restano ${shW+2} maglie.</li>
+ <li>Continua dritto. Al ferro ${back} chiudi le ${neck} maglie centrali e lavora le spalle separatamente fino a ${Rtot} ferri; chiudi le ${sh} maglie di ogni spalla.</li>
+ <li>Davanti: lavora come il dietro, con lo stesso giromanica.</li>${front}
+ <li>Cuci le spalle e i fianchi.</li>
+ <li>Bordi: riprendi circa ${armPick} maglie intorno a ogni giromanica e circa ${neckPick} intorno allo scollo (regola: circa 3 maglie ogni 4 ferri sui bordi verticali). Lavora 2–3 cm a coste e chiudi morbido.</li></ol>
+ ${vk==='v'?'<p class="hint">Sullo scollo a V, al centro, diminuisci 2 maglie a ogni giro della costa per tenere la punta ben formata.</p>':''}${copyBtn('t-gilet')}`}
+
+ // Ferri nelle istruzioni
+ {const f=n('fn'),b=n('fb'),mm=x=>String(x).replace('.',',');
+ if(f>0)document.querySelectorAll('ol.steps').forEach(ol=>ol.insertAdjacentHTML('afterbegin',`<li>Ferri: n. ${mm(f)} per il lavoro${b>0?`, n. ${mm(b)} per i bordi a coste`:''}.</li>`))}
+}
+// Stima del campione dal numero del ferro (maglia rasata, valori tipici)
+const tab=[[2,34],[2.5,30],[3,28],[3.5,24],[4,22],[4.5,20],[5,18],[5.5,16],[6,15],[7,13],[8,11],[10,9],[12,7],[15,6],[20,5],[25,4]];
+const est=f=>{if(f<=tab[0][0])return tab[0][1];for(let i=1;i<tab.length;i++){const[a,x]=tab[i-1],[b,y]=tab[i];if(f<=b)return x+(y-x)*(f-a)/(b-a)}return tab.at(-1)[1]};
+const applyEst=()=>{const f=n('fn');if(f<=0)return;const st=Math.round(est(f)*2)/2;$('gs').value=st;$('gr').value=Math.round(st*1.35*2)/2};
+const msg=()=>{$('estmsg').textContent=$('auto').checked?'Attivo: maglie e ferri in 10 cm cambiano da soli quando cambi il numero del ferro (stima per la maglia rasata con un filato adatto a quel ferro). Se scrivi a mano il tuo campione, questa opzione si spegne e vengono usati i tuoi numeri, che sono sempre i più precisi.':'Spento: vengono usati i numeri del tuo campione. Riattivalo per stimarli dal ferro.'};
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='fn'){const f=n('fn');if(f>0)$('fb').value=Math.max(1,f-0.5);if($('auto').checked)applyEst()}
+ else if((id==='gs'||id==='gr')&&e.isTrusted&&$('auto').checked){$('auto').checked=false;msg()}},true);
+$('auto').addEventListener('change',()=>{if($('auto').checked)applyEst();msg();calc()});
+if($('auto').checked)applyEst();
+document.addEventListener('input',calc);
+document.addEventListener('change',calc);
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;
+ const t=[...$(b.dataset.c).querySelectorAll('li')].map((l,i)=>`${i+1}. ${l.textContent}`).join('\n');
+ try{await navigator.clipboard.writeText(t);b.textContent='Copiato!'}catch(err){b.textContent='Copia non riuscita'}
+ setTimeout(()=>b.textContent='Copia istruzioni',1800)});
+calc();
+}
+</script>
+</body>
+</html>
