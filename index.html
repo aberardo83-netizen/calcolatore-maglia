@@ -40,6 +40,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--berry2);background:transparent;color:var(--berry2);font-weight:700;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:#fff}
 .panel[hidden]{display:none}
+.pick{margin-top:22px}
+.pick label{font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;color:var(--berry2)}
+#capo{font-weight:700;font-size:17px;border-color:var(--berry2);min-height:52px;cursor:pointer}
 .res{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .big{background:var(--bg);border-radius:14px;padding:12px 14px;border-left:5px solid var(--gold)}
 .big b{display:block;font-family:"Baloo 2",sans-serif;font-size:34px;line-height:1.1;color:var(--berry2)}
@@ -82,7 +85,7 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 </div>
 </section>
 
-<div class="tabs" role="tablist" id="tabs"></div>
+<div class="pick"><label for="capo">2. Cosa vuoi lavorare?</label><select id="capo"></select></div>
 
 <section class="card panel" id="p-pezzo">
 <h2>Pezzo semplice</h2>
@@ -354,10 +357,16 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 const $=i=>document.getElementById(i);
 const n=i=>parseFloat(String($(i).value).replace(',','.'))||0;
 const tabs=[['pezzo','Pezzo semplice'],['maglione','Maglione'],['topdown','Top-down raglan'],['sprone','Top-down sprone'],['giro','Top-down spalla a giro'],['manica','Manica'],['cappello','Cappello'],['calze','Calze'],['guanti','Guanti'],['gilet','Gilet'],['martello','Manica a martello'],['dolce','Top-down dolcevita'],['morbido','Top-down collo morbido'],['cardigan','Cardigan'],['giacca','Giacca']];
-const tb=$('tabs');
-tb.innerHTML=tabs.map(([k,t],i)=>`<button role="tab" data-k="${k}" aria-selected="${i==0}">${t}</button>`).join('');
-const show=k=>{tabs.forEach(([x])=>$('p-'+x).hidden=x!==k);tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('mg-tab',k)}catch(e){}};
-tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+// Menu a tendina diviso per categorie
+const groups=[['Pezzi semplici',[['pezzo','Pezzo semplice (sciarpa, coperta)'],['manica','Manica']]],
+ ['Maglioni lavorati dal basso',[['maglione','Maglione'],['martello','Maglione con manica a martello'],['gilet','Gilet']]],
+ ['Maglioni top-down (dal collo)',[['topdown','Raglan'],['sprone','Sprone tondo'],['giro','Spalla a giro'],['dolce','Dolcevita'],['morbido','Collo alto morbido']]],
+ ['Cardigan e giacche',[['cardigan','Cardigan'],['giacca','Giacca']]],
+ ['Accessori',[['cappello','Cappello'],['calze','Calze'],['guanti','Guanti e muffole']]]];
+const tb=$('capo');
+tb.innerHTML=groups.map(([g,ks])=>`<optgroup label="${g}">${ks.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</optgroup>`).join('');
+const show=k=>{tabs.forEach(([x])=>$('p-'+x).hidden=x!==k);if(tb.value!==k)tb.value=k;try{localStorage.setItem('mg-tab',k)}catch(e){}};
+tb.addEventListener('change',()=>show(tb.value));
 try{const s=localStorage.getItem('mg-tab');if(s&&tabs.some(t=>t[0]===s))show(s)}catch(e){}
 
 const mult=(x,m,e)=>{m=Math.max(1,Math.round(m));return Math.max(m+e,m*Math.round((x-e)/m)+e)};
