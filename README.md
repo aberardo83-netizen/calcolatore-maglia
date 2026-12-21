@@ -15,13 +15,15 @@ Funziona come un'app, con la sua icona, anche senza internet.
 
 - **Pezzo semplice**: sciarpa, coperta, scaldacollo
 - **Maglione** lavorato dal basso (davanti e dietro)
-- **Maglione top-down**: raglan, sprone tondo, spalla a giro
+- **Maglione top-down**: raglan, sprone tondo, spalla a giro, dolcevita, collo alto morbido
 - **Manica** con aumenti
 - **Cappello** con diminuzioni
 - **Calze** con tallone a paletta, tassello e punta
 - **Guanti e muffole** con tassello del pollice
 - **Gilet** con scollo a V o tondo
 - **Maglione con manica a martello** (spalla a sella)
+- **Cardigan** con scollo a V o tondo, bordo e asole
+- **Giacca** con collo a scialle e tasche applicate
 
 ## Come funziona
 

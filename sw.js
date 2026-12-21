@@ -1,6 +1,6 @@
 // Fa funzionare il calcolatore anche senza internet.
 // Cambia il numero di versione quando aggiorni index.html.
-const CACHE = 'maglie-v2';
+const CACHE = 'maglie-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
