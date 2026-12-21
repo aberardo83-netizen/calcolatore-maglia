@@ -221,6 +221,26 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 <div id="r-guanti"></div>
 </section>
 
+<section class="card panel" id="p-martello" hidden>
+<h2>Maglione con manica a martello</h2>
+<p class="hint">Lavorato in piano dal basso. La testa della manica finisce con una striscia (il «martello») che corre sulla spalla fino al collo: per questo le spalle del corpo sono dritte e il corpo è più corto di metà martello.</p>
+<div class="grid">
+<label>Circonferenza torace (cm)<input type="number" id="kt" value="96" min="0" inputmode="decimal"></label>
+<label>Agio (cm)<input type="number" id="ka" value="8" inputmode="decimal"></label>
+<label>Lunghezza totale (cm)<small>dalla spalla al fondo</small><input type="number" id="kl" value="62" min="0" inputmode="decimal"></label>
+<label>Altezza bordi a coste (cm)<input type="number" id="kb" value="5" min="0" inputmode="decimal"></label>
+<label>Altezza giromanica (cm)<small>dall'ascella alla spalla</small><input type="number" id="kd" value="21" min="0" inputmode="decimal"></label>
+<label>Larghezza spalle (cm)<input type="number" id="ks" value="38" min="0" inputmode="decimal"></label>
+<label>Larghezza scollo (cm)<input type="number" id="kn" value="18" min="0" inputmode="decimal"></label>
+<label>Profondità scollo davanti (cm)<input type="number" id="kp" value="7" min="0" inputmode="decimal"></label>
+<label>Larghezza martello (cm)<small>di solito 5–8</small><input type="number" id="kw" value="6" min="0" inputmode="decimal"></label>
+<label>Circonferenza polso (cm)<small>con un po' di agio</small><input type="number" id="kpo" value="20" min="0" inputmode="decimal"></label>
+<label>Circonferenza braccio (cm)<small>in alto, con agio</small><input type="number" id="kbr" value="34" min="0" inputmode="decimal"></label>
+<label>Lunghezza manica (cm)<small>polso → ascella</small><input type="number" id="km" value="46" min="0" inputmode="decimal"></label>
+</div>
+<div id="r-martello"></div>
+</section>
+
 <section class="card panel" id="p-gilet" hidden>
 <h2>Gilet (davanti e dietro)</h2>
 <p class="hint">Lavorato in piano dal basso, senza maniche, con scollo a V o tondo. Il giromanica di un gilet è di solito un po' più profondo di quello di un maglione.</p>
@@ -245,7 +265,7 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 {
 const $=i=>document.getElementById(i);
 const n=i=>parseFloat(String($(i).value).replace(',','.'))||0;
-const tabs=[['pezzo','Pezzo semplice'],['maglione','Maglione'],['topdown','Top-down raglan'],['sprone','Top-down sprone'],['giro','Top-down spalla a giro'],['manica','Manica'],['cappello','Cappello'],['calze','Calze'],['guanti','Guanti'],['gilet','Gilet']];
+const tabs=[['pezzo','Pezzo semplice'],['maglione','Maglione'],['topdown','Top-down raglan'],['sprone','Top-down sprone'],['giro','Top-down spalla a giro'],['manica','Manica'],['cappello','Cappello'],['calze','Calze'],['guanti','Guanti'],['gilet','Gilet'],['martello','Manica a martello']];
 const tb=$('tabs');
 tb.innerHTML=tabs.map(([k,t],i)=>`<button role="tab" data-k="${k}" aria-selected="${i==0}">${t}</button>`).join('');
 const show=k=>{tabs.forEach(([x])=>$('p-'+x).hidden=x!==k);tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('mg-tab',k)}catch(e){}};
@@ -265,7 +285,7 @@ function calc(){
 
  // Convertitore e equivalenze accanto a ogni misura
  {const L=n('cl'),W=n('cw');$('cout').textContent=`${cm(L)} di lunghezza = ${Math.round(L*r)} ferri o giri · ${cm(W)} di larghezza = ${Math.round(W*s)} maglie`;
- const len='ph ml mb ms sl sr hh hb td tl ts tr yd yl ys yr gnd gd gl gm gr2 cg cpl cbd qc qm qpo qme qin qan qmi vl vb vd vp'.split(' ');
+ const len='ph ml mb ms sl sr hh hb td tl ts tr yd yl ys yr gnd gd gl gm gr2 cg cpl cbd qc qm qpo qme qin qan qmi vl vb vd vp kl kb kd kp km'.split(' ');
  document.querySelectorAll('.panel input[type=number]').forEach(i=>{if(!/\(cm\)/.test(i.parentElement.textContent))return;
   let e=i.nextElementSibling;if(!e||!e.classList.contains('eq')){e=document.createElement('span');e.className='eq';i.after(e)}
   const v=parseFloat(String(i.value).replace(',','.'))||0;
@@ -460,6 +480,36 @@ function calc(){
  <li>Cuci le spalle e i fianchi.</li>
  <li>Bordi: riprendi circa ${armPick} maglie intorno a ogni giromanica e circa ${neckPick} intorno allo scollo (regola: circa 3 maglie ogni 4 ferri sui bordi verticali). Lavora 2–3 cm a coste e chiudi morbido.</li></ol>
  ${vk==='v'?'<p class="hint">Sullo scollo a V, al centro, diminuisci 2 maglie a ogni giro della costa per tenere la punta ben formata.</p>':''}${copyBtn('t-gilet')}`}
+
+ // Manica a martello
+ {const rb=Math.round(n('kb')*r),panel=even((n('kt')+n('ka'))/2*s),tot=panel+2,shW=Math.min(panel,even(n('ks')*s)),
+  sad=even(n('kw')*s),neck=Math.min(shW-4,even(n('kn')*s)),sh=Math.max(0,(shW-neck)/2),
+  Rarm=Math.round((n('kl')-n('kd'))*r),Rtot=Math.round((n('kl')-n('kw')/2)*r),per=Math.max(0,(panel-shW)/2),co=Math.round(per/3),dec=per-co,
+  Rn=Math.round(n('kp')*r),nStart=Rtot-Rn,d=Math.round(neck/4),c=neck-2*d,back=Rtot-Math.round(2*r),
+  a=even(n('kpo')*s),b=even(n('kbr')*s),inc=Math.max(0,(b-a)/2),Rs=Math.round(n('km')*r),avail=Math.round(Math.max(0,n('km')-n('kb')-5)*r),
+  ev0=inc>0?Math.floor(avail/inc):0,ev=ev0>=2&&ev0%2?ev0-1:ev0,
+  capDec=Math.max(0,Math.round((b-2*co-sad)/2)),capTarget=Math.round(Math.max(0,n('kd')-n('kw')/2)*0.7*r),
+  capEv=capDec>0?Math.max(2,Math.floor(capTarget/capDec)):2,strapR=Math.round(sh/s*r);
+ let warn='';
+ if(n('kd')>=n('kl'))warn+='<p class="warn">Il giromanica deve essere più corto della lunghezza totale.</p>';
+ if(2+2*dec>Rtot-Rarm)warn+='<p class="warn">Il giromanica è troppo corto per le diminuzioni: allunga il giromanica o allarga le spalle.</p>';
+ if(b-2*co<sad)warn+='<p class="warn">Il martello è più largo della manica in alto: riducine la larghezza.</p>';
+ if(sh<=0)warn+='<p class="warn">Lo scollo è largo quanto le spalle: restringilo.</p>';
+ const incTxt=inc===0?'<li>Nessun aumento: lavora dritto.</li>':ev<1?'<li class="warn">La manica è troppo corta per tutti gli aumenti: rivedi le misure.</li>':`<li>Aumenta 1 maglia per lato ogni ${ev} ferri, per ${inc} volte, fino a ${b} maglie; continua fino a ${Rs} ferri dall'inizio (${cm(n('km'))}).</li>`;
+ $('r-martello').innerHTML=`<div class="res">${box(tot,'maglie per pezzo (davanti e dietro)')}${box(Rtot,'ferri del corpo in totale')}${box(sad,'maglie del martello')}${box(strapR,'ferri del martello')}</div>${warn}
+ <ol class="steps" id="t-martello"><li>Dietro: avvia ${tot} maglie (2 di vivagno) e lavora il bordo a coste per ${rb} ferri.</li>
+ <li>Continua fino a ${Rarm} ferri dall'inizio (${cm(n('kl')-n('kd'))}): sei all'ascella.</li>
+ <li>Giromanica: chiudi ${co} maglie all'inizio dei 2 ferri successivi, poi diminuisci 1 maglia per lato ogni 2 ferri per ${dec} volte: restano ${shW+2} maglie.</li>
+ <li>Continua dritto fino a ${Rtot} ferri (${cm(n('kl')-n('kw')/2)}: la lunghezza totale meno metà martello). Al ferro ${back} chiudi le ${neck} maglie centrali e lavora le spalle separatamente.</li>
+ <li>A ${Rtot} ferri chiudi le ${sh} maglie di ogni spalla tutte insieme: la spalla resta dritta, senza sbieco.</li>
+ <li>Davanti: lavora come il dietro. Al ferro ${nStart} chiudi le ${c} maglie centrali e, su ogni lato, diminuisci 1 maglia sul bordo dello scollo ogni 2 ferri per ${d} volte. A ${Rtot} ferri chiudi le ${sh} maglie di ogni spalla.</li>
+ <li>Maniche: avvia ${a} maglie e lavora il bordo a coste per ${rb} ferri.</li>${incTxt}
+ <li>Testa della manica: chiudi ${co} maglie all'inizio dei 2 ferri successivi, poi diminuisci 1 maglia per lato ogni ${capEv} ferri per ${capDec} volte (circa ${cm((2+capEv*capDec)/r)} di testa): restano ${sad} maglie.</li>
+ <li>Martello: lavora dritto solo sulle ${sad} maglie per ${strapR} ferri (${cm(sh/s)}, la larghezza di una spalla), poi chiudi o metti in attesa per lo scollo.</li>
+ <li>Fai la seconda manica uguale.</li>
+ <li>Confezione: cuci un lato del martello alla spalla del davanti e l'altro a quella del dietro; la cima del martello diventa parte dello scollo. Poi cuci la testa della manica nel giromanica, i fianchi e il sottomanica.</li>
+ <li>Scollo: riprendi le maglie lungo tutto lo scollo, comprese le cime dei martelli, e lavora 2–3 cm a coste.</li></ol>
+ <p class="hint">Larghezza reale di ogni pezzo: ${cm(panel/s)}. Il martello deve essere lungo quanto la spalla: se lo provi addosso e manca qualche ferro, aggiungilo prima di chiudere.</p>${copyBtn('t-martello')}`}
 
  // Ferri nelle istruzioni
  {const f=n('fn'),b=n('fb'),mm=x=>String(x).replace('.',',');

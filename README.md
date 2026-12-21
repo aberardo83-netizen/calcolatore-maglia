@@ -21,6 +21,7 @@ Funziona come un'app, con la sua icona, anche senza internet.
 - **Calze** con tallone a paletta, tassello e punta
 - **Guanti e muffole** con tassello del pollice
 - **Gilet** con scollo a V o tondo
+- **Maglione con manica a martello** (spalla a sella)
 
 ## Come funziona
 
